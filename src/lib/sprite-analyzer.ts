@@ -1,4 +1,4 @@
-import type { SpriteDetection, SpriteLayout } from "@/types/sprite";
+import type { AutoSlicePlan, SpriteLayout } from "@/types/sprite";
 
 export const DEFAULT_FOLDERS = [
   "캐릭터",
@@ -10,101 +10,74 @@ export const DEFAULT_FOLDERS = [
 ];
 
 /**
- * 업로드된 도트 이미지의 가로/세로 비율을 분석해
- * 여러 프레임이 합쳐진 스프라이트 시트인지 자동 판별합니다.
- * - 64x256 -> 세로 4프레임 (64x64)
- * - 256x64 -> 가로 4프레임 (64x64)
- * - 32x192 -> 세로 6프레임 (32x32)
- * - 128x64 -> 가로 2프레임 (64x64)
+ * PNG 파일 여부 엄격 검사
  */
-export function detectSpriteSheet(
-  width: number,
-  height: number
-): SpriteDetection {
-  // 세로로 긴 시트 (예: 64x256 -> 64x64 x 4)
+export function isPngFile(file: File): boolean {
+  const lowerName = file.name.toLowerCase();
+  return file.type === "image/png" || lowerName.endsWith(".png");
+}
+
+/**
+ * PNG 이미지 크기를 분석해 자동으로 단일 이미지 vs 애니메이션 분할을 결정합니다.
+ * - n × n 정사각형: 분할 없이 그대로 단일 이미지로 등록
+ * - 64 × 256 (세로 정수배): 64 × 64 크기 4프레임 세로 애니메이션으로 자동 분할
+ * - 256 × 64 (가로 정수배): 64 × 64 크기 4프레임 가로 애니메이션으로 자동 분할
+ * - 그 외 비정수배 직사각형: 원본 그대로 단일 이미지로 등록 (상세 뷰어에서 수동 분할 가능)
+ */
+export function analyzePngSprite(width: number, height: number): AutoSlicePlan {
+  // 1. n × n 정사각형 → 그냥 그대로 올림
+  if (width === height) {
+    return {
+      isAnimated: false,
+      layout: "single",
+      frameWidth: width,
+      frameHeight: height,
+      frameCount: 1,
+      description: `${width}×${height} 정사각형 단일 이미지`,
+    };
+  }
+
+  // 2. 세로로 긴 시트 (예: 64×256 → 64×64 4프레임)
   if (height > width && height % width === 0) {
     const count = height / width;
     if (count >= 2 && count <= 128) {
       return {
-        isLikelySheet: true,
-        suggestedLayout: "vertical",
-        suggestedFrameWidth: width,
-        suggestedFrameHeight: width,
-        suggestedFrameCount: count,
-        suggestedCols: 1,
-        suggestedRows: count,
-        reason: `${width}×${height} 세로 시트로 감지됨 → ${width}×${width} 크기 ${count}프레임`,
+        isAnimated: true,
+        layout: "vertical",
+        frameWidth: width,
+        frameHeight: width,
+        frameCount: count,
+        description: `${width}×${height} → ${width}×${width} ${count}프레임 자동 분할`,
       };
     }
   }
 
-  // 가로로 긴 시트 (예: 256x64 -> 64x64 x 4)
+  // 3. 가로로 긴 시트 (예: 256×64 → 64×64 4프레임)
   if (width > height && width % height === 0) {
     const count = width / height;
     if (count >= 2 && count <= 128) {
       return {
-        isLikelySheet: true,
-        suggestedLayout: "horizontal",
-        suggestedFrameWidth: height,
-        suggestedFrameHeight: height,
-        suggestedFrameCount: count,
-        suggestedCols: count,
-        suggestedRows: 1,
-        reason: `${width}×${height} 가로 시트로 감지됨 → ${height}×${height} 크기 ${count}프레임`,
+        isAnimated: true,
+        layout: "horizontal",
+        frameWidth: height,
+        frameHeight: height,
+        frameCount: count,
+        description: `${width}×${height} → ${height}×${height} ${count}프레임 자동 분할`,
       };
     }
   }
 
-  // 비정사각 스트립이지만 비율이 딱 떨어지는 경우 (예: 48x192의 1/4 등 이외, 2배 이상 길면 힌트 제공)
-  if (height >= width * 2) {
-    const approxRows = Math.round(height / width);
-    if (approxRows >= 2 && height % approxRows === 0) {
-      const fh = height / approxRows;
-      return {
-        isLikelySheet: true,
-        suggestedLayout: "vertical",
-        suggestedFrameWidth: width,
-        suggestedFrameHeight: fh,
-        suggestedFrameCount: approxRows,
-        suggestedCols: 1,
-        suggestedRows: approxRows,
-        reason: `${width}×${height} 세로 시트 추정 → ${width}×${fh} 크기 ${approxRows}프레임`,
-      };
-    }
-  }
-
-  if (width >= height * 2) {
-    const approxCols = Math.round(width / height);
-    if (approxCols >= 2 && width % approxCols === 0) {
-      const fw = width / approxCols;
-      return {
-        isLikelySheet: true,
-        suggestedLayout: "horizontal",
-        suggestedFrameWidth: fw,
-        suggestedFrameHeight: height,
-        suggestedFrameCount: approxCols,
-        suggestedCols: approxCols,
-        suggestedRows: 1,
-        reason: `${width}×${height} 가로 시트 추정 → ${fw}×${height} 크기 ${approxCols}프레임`,
-      };
-    }
-  }
-
+  // 4. 그 외 비율 → 원본 그대로 올림
   return {
-    isLikelySheet: false,
-    suggestedLayout: "single",
-    suggestedFrameWidth: width,
-    suggestedFrameHeight: height,
-    suggestedFrameCount: 1,
-    suggestedCols: 1,
-    suggestedRows: 1,
-    reason: `${width}×${height} 단일 도트 이미지로 감지됨 (원하면 직접 격자 분할 가능)`,
+    isAnimated: false,
+    layout: "single",
+    frameWidth: width,
+    frameHeight: height,
+    frameCount: 1,
+    description: `${width}×${height} 단일 이미지`,
   };
 }
 
-/**
- * 이미지와 분할 설정에 따라 특정 프레임 인덱스(0-based)의 소스 사각형 좌표를 계산합니다.
- */
 export function getFrameSourceRect(
   imgWidth: number,
   imgHeight: number,
@@ -125,7 +98,6 @@ export function getFrameSourceRect(
   if (layout === "horizontal") {
     return { sx: frameIndex * sw, sy: 0, sw, sh };
   }
-  // grid (좌→우, 위→아래)
   const cols = Math.max(1, Math.floor(imgWidth / sw));
   const col = frameIndex % cols;
   const row = Math.floor(frameIndex / cols);
@@ -163,8 +135,8 @@ export function loadImageElement(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export function stripFileExtension(filename: string): string {
-  return filename.replace(/\.[^/.]+$/, "").trim() || "새 도트 이미지";
+export function stripPngExtension(filename: string): string {
+  return filename.replace(/\.png$/i, "").trim() || "untitled";
 }
 
 export function exportSingleFramePng(

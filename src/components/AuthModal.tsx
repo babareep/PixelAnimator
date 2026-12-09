@@ -64,27 +64,33 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-[#2e324a] bg-[#181a26] p-6 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold text-[var(--text-main)]">
               {mode === "login" ? "계정 로그인" : "새 계정 만들기"}
             </h2>
-            <p className="mt-0.5 text-xs text-[#9aa0c2]">
-              로그인하면 내 작품을 관리·덮어쓰기·비공개 저장할 수 있습니다.
+            <p className="mt-0.5 text-xs text-[var(--text-sub)]">
+              로그인하면 내 파일만 모아보거나 수정·삭제할 수 있습니다.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#9aa0c2] hover:bg-[#222536] hover:text-white"
+            className="rounded-lg p-1.5 text-[var(--text-sub)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-main)]"
             aria-label="닫기"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-[#0f1018] p-1">
+        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-[var(--bg-input)] p-1">
           <button
             type="button"
             onClick={() => {
@@ -94,7 +100,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
             className={`rounded-lg py-2 text-xs font-semibold transition ${
               mode === "login"
                 ? "bg-violet-600 text-white"
-                : "text-[#9aa0c2] hover:text-white"
+                : "text-[var(--text-sub)] hover:text-[var(--text-main)]"
             }`}
           >
             로그인
@@ -108,7 +114,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
             className={`rounded-lg py-2 text-xs font-semibold transition ${
               mode === "signup"
                 ? "bg-violet-600 text-white"
-                : "text-[#9aa0c2] hover:text-white"
+                : "text-[var(--text-sub)] hover:text-[var(--text-main)]"
             }`}
           >
             회원가입
@@ -117,7 +123,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#c5cae8]">
+            <label className="mb-1 block text-xs font-medium text-[var(--text-sub)]">
               이메일
             </label>
             <input
@@ -126,11 +132,11 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="dot@example.com"
-              className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3.5 py-2.5 text-sm text-white outline-none focus:border-violet-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-violet-500"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#c5cae8]">
+            <label className="mb-1 block text-xs font-medium text-[var(--text-sub)]">
               비밀번호 (6자 이상)
             </label>
             <input
@@ -140,12 +146,12 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3.5 py-2.5 text-sm text-white outline-none focus:border-violet-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-violet-500"
             />
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-500">
               {error}
             </div>
           )}

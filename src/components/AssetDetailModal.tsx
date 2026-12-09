@@ -13,14 +13,11 @@ import {
   SlidersHorizontal,
   Save,
   Loader2,
-  Folder,
-  Globe,
-  Lock,
+  FileImage,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import type { PreviewBg, SpriteAsset, SpriteLayout } from "@/types/sprite";
 import {
-  DEFAULT_FOLDERS,
   computeFrameCount,
   exportSingleFramePng,
   loadImageElement,
@@ -31,7 +28,6 @@ interface AssetDetailModalProps {
   asset: SpriteAsset | null;
   user: User | null;
   isLiked: boolean;
-  existingFolders: string[];
   onClose: () => void;
   onLike: (asset: SpriteAsset) => Promise<void>;
   onDelete: (asset: SpriteAsset) => Promise<void>;
@@ -39,14 +35,13 @@ interface AssetDetailModalProps {
     assetId: string,
     patch: {
       title: string;
-      folder: string;
+      file_name: string;
       layout: SpriteLayout;
       frame_width: number;
       frame_height: number;
       frame_count: number;
       is_animated: boolean;
       fps: number;
-      is_public: boolean;
     }
   ) => Promise<void>;
 }
@@ -55,7 +50,6 @@ export default function AssetDetailModal({
   asset,
   user,
   isLiked,
-  existingFolders,
   onClose,
   onLike,
   onDelete,
@@ -70,14 +64,11 @@ export default function AssetDetailModal({
   );
   const [copied, setCopied] = useState(false);
 
-  // 설정 편집 모드 (본인 소유 파일일 때 저장 가능, 비소유자도 임시 미리보기 테스트 가능)
   const [editOpen, setEditOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [folder, setFolder] = useState("미분류");
+  const [fileName, setFileName] = useState("");
   const [layout, setLayout] = useState<SpriteLayout>("vertical");
   const [frameWidth, setFrameWidth] = useState(64);
   const [frameHeight, setFrameHeight] = useState(64);
-  const [isPublic, setIsPublic] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -87,16 +78,24 @@ export default function AssetDetailModal({
     setCurrentFrame(0);
     setSelectedStaticFrame(null);
     setEditOpen(false);
-    setTitle(asset.title);
-    setFolder(asset.folder);
+    setFileName(
+      asset.file_name ||
+        (asset.title.toLowerCase().endsWith(".png")
+          ? asset.title
+          : `${asset.title}.png`)
+    );
     setLayout(asset.layout);
     setFrameWidth(asset.frame_width);
     setFrameHeight(asset.frame_height);
-    setIsPublic(asset.is_public);
   }, [asset]);
 
   if (!asset) return null;
 
+  const displayFileName =
+    asset.file_name ||
+    (asset.title.toLowerCase().endsWith(".png")
+      ? asset.title
+      : `${asset.title}.png`);
   const isMine = Boolean(user && asset.user_id === user.id);
   const liveFrameCount = computeFrameCount(
     asset.original_width,
@@ -112,7 +111,7 @@ export default function AssetDetailModal({
     bg === "checker"
       ? "checker-bg"
       : bg === "dark"
-      ? "bg-[#0b0c12]"
+      ? "bg-[#0c0d14]"
       : bg === "light"
       ? "bg-[#f3f5fb]"
       : "bg-[#00b140]";
@@ -123,7 +122,7 @@ export default function AssetDetailModal({
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // 클립보드 권한 실패 무시
+      // 무시
     }
   };
 
@@ -134,7 +133,7 @@ export default function AssetDetailModal({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${asset.title}.png`;
+      a.download = displayFileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
@@ -145,13 +144,14 @@ export default function AssetDetailModal({
   const handleDownloadFrame = async (idx: number) => {
     try {
       const img = await loadImageElement(asset.sheet_url);
+      const base = displayFileName.replace(/\.png$/i, "");
       exportSingleFramePng(
         img,
         frameWidth,
         frameHeight,
         layout,
         idx,
-        `${asset.title}_frame_${idx + 1}.png`
+        `${base}_frame_${idx + 1}.png`
       );
     } catch {
       // 무시
@@ -162,16 +162,19 @@ export default function AssetDetailModal({
     if (!isMine) return;
     setSaving(true);
     try {
+      const cleanName = fileName.trim() || displayFileName;
+      const finalFileName = cleanName.toLowerCase().endsWith(".png")
+        ? cleanName
+        : `${cleanName}.png`;
       await onUpdate(asset.id, {
-        title: title.trim() || asset.title,
-        folder: folder.trim() || "미분류",
+        title: finalFileName.replace(/\.png$/i, ""),
+        file_name: finalFileName,
         layout,
         frame_width: frameWidth,
         frame_height: frameHeight,
         frame_count: liveFrameCount,
         is_animated: liveIsAnimated,
         fps,
-        is_public: isPublic,
       });
       setEditOpen(false);
     } finally {
@@ -179,38 +182,28 @@ export default function AssetDetailModal({
     }
   };
 
-  const folderOptions = Array.from(new Set([...DEFAULT_FOLDERS, ...existingFolders, folder]));
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#2e324a] bg-[#181a26] shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-2xl">
         {/* 상단 바 */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2e324a] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-6 py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="truncate text-lg font-bold text-white">
-                {asset.title}
+              <FileImage className="h-5 w-5 shrink-0 text-violet-500" />
+              <h2 className="truncate font-mono text-base font-bold text-[var(--text-main)]">
+                {displayFileName}
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-violet-200">
-                <Folder className="h-3 w-3" />
-                {asset.folder}
-              </span>
-              {!asset.is_public && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] text-amber-200">
-                  <Lock className="h-3 w-3" /> 비공개
-                </span>
-              )}
             </div>
-            <p className="mt-0.5 text-xs text-[#9aa0c2]">
-              by {asset.author_name} · 원본 {asset.original_width}×{asset.original_height}px
+            <p className="mt-0.5 text-xs text-[var(--text-sub)]">
+              원본 {asset.original_width}×{asset.original_height}px
               {liveIsAnimated
-                ? ` · ${frameWidth}×${frameHeight}px × ${liveFrameCount}프레임 (${fps} FPS)`
-                : " · 단일 이미지"}
+                ? ` → 자동 분할 ${frameWidth}×${frameHeight}px · ${liveFrameCount}장 (${fps} FPS)`
+                : " · 정사각형/단일 PNG"}
             </p>
           </div>
 
@@ -221,12 +214,12 @@ export default function AssetDetailModal({
               disabled={isLiked}
               className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 isLiked
-                  ? "border-rose-500/40 bg-rose-500/20 text-rose-300"
-                  : "border-[#2e324a] bg-[#222536] text-[#d6daf2] hover:border-rose-400/50"
+                  ? "border-rose-500/40 bg-rose-500/15 text-rose-500"
+                  : "border-[var(--border)] bg-[var(--bg-surface-2)] text-[var(--text-main)] hover:border-rose-400/50"
               }`}
             >
               <Heart
-                className={`h-3.5 w-3.5 ${isLiked ? "fill-rose-400 text-rose-400" : ""}`}
+                className={`h-3.5 w-3.5 ${isLiked ? "fill-rose-500 text-rose-500" : ""}`}
               />
               {likeCount}
             </button>
@@ -234,11 +227,11 @@ export default function AssetDetailModal({
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="flex items-center gap-1.5 rounded-xl border border-[#2e324a] bg-[#222536] px-3 py-1.5 text-xs font-semibold text-[#d6daf2] hover:border-violet-500/50"
+              className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] hover:border-violet-500/50"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" /> 복사됨
+                  <Check className="h-3.5 w-3.5 text-emerald-500" /> 복사됨
                 </>
               ) : (
                 <>
@@ -253,13 +246,13 @@ export default function AssetDetailModal({
               className="flex items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-violet-500"
             >
               <Download className="h-3.5 w-3.5" />
-              원본 저장
+              PNG 저장
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#9aa0c2] hover:bg-[#222536] hover:text-white"
+              className="rounded-lg p-1.5 text-[var(--text-sub)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-main)]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -269,7 +262,7 @@ export default function AssetDetailModal({
         {/* 본문 */}
         <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {/* 대형 프리뷰 */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#2e324a]">
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--border)]">
             <div className={`${bgClass} flex h-80 items-center justify-center p-6`}>
               <SpritePlayerCanvas
                 src={asset.sheet_url}
@@ -284,7 +277,6 @@ export default function AssetDetailModal({
               />
             </div>
 
-            {/* 배경 전환 오버레이 */}
             <div className="absolute right-3 top-3 flex gap-1 rounded-xl bg-black/65 p-1 backdrop-blur-xs">
               {(
                 [
@@ -301,7 +293,7 @@ export default function AssetDetailModal({
                   className={`rounded-lg px-2 py-1 text-[11px] font-medium ${
                     bg === id
                       ? "bg-violet-600 text-white"
-                      : "text-[#c5cae8] hover:text-white"
+                      : "text-white/80 hover:text-white"
                   }`}
                 >
                   {label}
@@ -310,7 +302,7 @@ export default function AssetDetailModal({
             </div>
 
             {liveIsAnimated && (
-              <div className="absolute bottom-3 left-3 rounded-lg bg-black/70 px-2.5 py-1 text-xs font-semibold text-violet-200">
+              <div className="absolute bottom-3 left-3 rounded-lg bg-black/75 px-2.5 py-1 text-xs font-semibold text-white">
                 프레임{" "}
                 {(selectedStaticFrame !== null
                   ? selectedStaticFrame
@@ -320,10 +312,10 @@ export default function AssetDetailModal({
             )}
           </div>
 
-          {/* 컨트롤 바 */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#2e324a] bg-[#121420] px-4 py-3">
+          {/* 재생 & 설정 컨트롤 */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-3">
             <div className="flex items-center gap-3">
-              {liveIsAnimated && (
+              {liveIsAnimated ? (
                 <>
                   <button
                     type="button"
@@ -345,7 +337,7 @@ export default function AssetDetailModal({
                   </button>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-[#9aa0c2]">속도</span>
+                    <span className="text-xs text-[var(--text-sub)]">속도</span>
                     <input
                       type="range"
                       min={1}
@@ -354,11 +346,15 @@ export default function AssetDetailModal({
                       onChange={(e) => setFps(Number(e.target.value))}
                       className="w-28 accent-violet-500"
                     />
-                    <span className="w-12 text-xs font-bold text-violet-300">
+                    <span className="w-12 text-xs font-bold text-violet-500">
                       {fps} FPS
                     </span>
                   </div>
                 </>
+              ) : (
+                <span className="text-xs text-[var(--text-sub)]">
+                  정사각형/단일 PNG 이미지입니다.
+                </span>
               )}
             </div>
 
@@ -368,12 +364,12 @@ export default function AssetDetailModal({
                 onClick={() => setEditOpen((o) => !o)}
                 className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   editOpen
-                    ? "border-violet-500 bg-violet-500/20 text-violet-200"
-                    : "border-[#2e324a] bg-[#222536] text-[#c5cae8] hover:text-white"
+                    ? "border-violet-500 bg-violet-500/15 text-violet-500"
+                    : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-main)]"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                {isMine ? "분할/정보 수정" : "분할 테스트"}
+                {isMine ? "분할/파일명 수정" : "분할 수동 테스트"}
               </button>
 
               {isMine && (
@@ -383,7 +379,7 @@ export default function AssetDetailModal({
                     await onDelete(asset);
                     onClose();
                   }}
-                  className="flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                  className="flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 hover:bg-rose-500/20"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   삭제
@@ -392,13 +388,13 @@ export default function AssetDetailModal({
             </div>
           </div>
 
-          {/* 분할/정보 수정 패널 */}
+          {/* 분할 수동 조정 / 수정 패널 */}
           {editOpen && (
-            <div className="space-y-3 rounded-2xl border border-violet-500/40 bg-[#121420] p-4">
+            <div className="space-y-3 rounded-2xl border border-violet-500/40 bg-[var(--bg-surface-2)] p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] text-[#9aa0c2]">
-                    시트 분할 방식
+                  <label className="mb-1 block text-[11px] text-[var(--text-sub)]">
+                    분할 방식
                   </label>
                   <select
                     value={layout}
@@ -410,17 +406,17 @@ export default function AssetDetailModal({
                         setFrameHeight(asset.original_height);
                       }
                     }}
-                    className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3 py-2 text-xs text-white"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-main)]"
                   >
                     <option value="single">단일 이미지</option>
-                    <option value="vertical">세로 시트 (↓)</option>
-                    <option value="horizontal">가로 시트 (→)</option>
-                    <option value="grid">격자 시트 (행×열)</option>
+                    <option value="vertical">세로 분할 (↓)</option>
+                    <option value="horizontal">가로 분할 (→)</option>
+                    <option value="grid">격자 분할 (행×열)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] text-[#9aa0c2]">
+                  <label className="mb-1 block text-[11px] text-[var(--text-sub)]">
                     프레임 가로 (px)
                   </label>
                   <input
@@ -440,12 +436,12 @@ export default function AssetDetailModal({
                         )
                       )
                     }
-                    className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3 py-2 text-xs text-white disabled:opacity-40"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-main)] disabled:opacity-40"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] text-[#9aa0c2]">
+                  <label className="mb-1 block text-[11px] text-[var(--text-sub)]">
                     프레임 세로 (px)
                   </label>
                   <input
@@ -465,74 +461,24 @@ export default function AssetDetailModal({
                         )
                       )
                     }
-                    className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3 py-2 text-xs text-white disabled:opacity-40"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-main)] disabled:opacity-40"
                   />
                 </div>
               </div>
 
               {isMine && (
-                <div className="grid grid-cols-1 gap-3 border-t border-[#2e324a] pt-3 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1 block text-[11px] text-[#9aa0c2]">
-                      제목
+                <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[var(--border)] pt-3">
+                  <div className="flex-1">
+                    <label className="mb-1 block text-[11px] text-[var(--text-sub)]">
+                      파일 이름
                     </label>
                     <input
                       type="text"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3 py-2 text-xs text-white"
+                      value={fileName}
+                      onChange={(e) => setFileName(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-input)] px-3 py-2 font-mono text-xs text-[var(--text-main)]"
                     />
                   </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] text-[#9aa0c2]">
-                      폴더
-                    </label>
-                    <select
-                      value={folder}
-                      onChange={(e) => setFolder(e.target.value)}
-                      className="w-full rounded-xl border border-[#2e324a] bg-[#0f1018] px-3 py-2 text-xs text-white"
-                    >
-                      {folderOptions.map((f) => (
-                        <option key={f} value={f}>
-                          {f}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] text-[#9aa0c2]">
-                      공개 여부
-                    </label>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setIsPublic(true)}
-                        className={`flex items-center justify-center gap-1 rounded-xl border py-2 text-xs ${
-                          isPublic
-                            ? "border-violet-500 bg-violet-500/20 text-violet-200"
-                            : "border-[#2e324a] bg-[#0f1018] text-[#9aa0c2]"
-                        }`}
-                      >
-                        <Globe className="h-3 w-3" /> 공개
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsPublic(false)}
-                        className={`flex items-center justify-center gap-1 rounded-xl border py-2 text-xs ${
-                          !isPublic
-                            ? "border-amber-500 bg-amber-500/20 text-amber-200"
-                            : "border-[#2e324a] bg-[#0f1018] text-[#9aa0c2]"
-                        }`}
-                      >
-                        <Lock className="h-3 w-3" /> 비공개
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {isMine && (
-                <div className="flex justify-end">
                   <button
                     type="button"
                     disabled={saving}
@@ -544,19 +490,19 @@ export default function AssetDetailModal({
                     ) : (
                       <Save className="h-3.5 w-3.5" />
                     )}
-                    변경 사항 저장
+                    저장
                   </button>
                 </div>
               )}
             </div>
           )}
 
-          {/* 분할된 개별 프레임 목록 */}
+          {/* 자동 분할된 개별 프레임 스트립 */}
           {liveIsAnimated && (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#c5cae8]">
-                  쪼개진 개별 프레임 ({liveFrameCount}개) — 클릭해서 정지 확인 또는 개별 PNG 저장
+                <h3 className="text-xs font-bold text-[var(--text-sub)]">
+                  자동으로 잘린 프레임 ({liveFrameCount}장) — 클릭해서 확인 또는 개별 PNG 저장
                 </h3>
                 {selectedStaticFrame !== null && (
                   <button
@@ -565,7 +511,7 @@ export default function AssetDetailModal({
                       setSelectedStaticFrame(null);
                       setPlaying(true);
                     }}
-                    className="text-xs font-semibold text-violet-400 hover:underline"
+                    className="text-xs font-semibold text-violet-500 hover:underline"
                   >
                     다시 전체 재생
                   </button>
@@ -578,10 +524,10 @@ export default function AssetDetailModal({
                   return (
                     <div
                       key={idx}
-                      className={`group relative flex w-24 shrink-0 flex-col overflow-hidden rounded-xl border transition ${
+                      className={`flex w-24 shrink-0 flex-col overflow-hidden rounded-xl border transition ${
                         isSelected
                           ? "border-violet-500 ring-2 ring-violet-500/40"
-                          : "border-[#2e324a] bg-[#121420] hover:border-[#4b5073]"
+                          : "border-[var(--border)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]"
                       }`}
                     >
                       <button
@@ -600,15 +546,15 @@ export default function AssetDetailModal({
                           forcedFrameIndex={idx}
                         />
                       </button>
-                      <div className="flex items-center justify-between bg-[#151724] px-2 py-1">
-                        <span className="text-[10px] font-bold text-[#9aa0c2]">
+                      <div className="flex items-center justify-between bg-[var(--bg-surface-2)] px-2 py-1">
+                        <span className="text-[10px] font-bold text-[var(--text-sub)]">
                           #{idx + 1}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleDownloadFrame(idx)}
-                          className="rounded p-0.5 text-[#9aa0c2] hover:bg-[#222536] hover:text-white"
-                          title={`프레임 #${idx + 1} PNG 다운로드`}
+                          className="rounded p-0.5 text-[var(--text-sub)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-main)]"
+                          title={`프레임 #${idx + 1} PNG 저장`}
                         >
                           <Download className="h-3 w-3" />
                         </button>
