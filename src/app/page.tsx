@@ -1,11 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import type { SpriteProject } from "@/types/sprite";
-import PixelAnimatorStudio from "@/components/PixelAnimatorStudio";
+import type { SpriteAsset } from "@/types/sprite";
+import SpriteDriveApp from "@/components/SpriteDriveApp";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  let initialProjects: SpriteProject[] = [];
+  let initialAssets: SpriteAsset[] = [];
 
   try {
     const supabase = await createClient();
@@ -13,14 +13,14 @@ export default async function HomePage() {
       .from("sprite_projects")
       .select("*, sprite_likes(count)")
       .order("created_at", { ascending: false })
-      .limit(30);
+      .limit(120);
 
     if (data) {
-      initialProjects = data as SpriteProject[];
+      initialAssets = data as SpriteAsset[];
     }
   } catch {
-    // 환경 변수 미설정 등 예외 시 빈 목록으로 안전하게 시작
+    // 예외 시 빈 목록으로 안전하게 시작
   }
 
-  return <PixelAnimatorStudio initialProjects={initialProjects} />;
+  return <SpriteDriveApp initialAssets={initialAssets} />;
 }

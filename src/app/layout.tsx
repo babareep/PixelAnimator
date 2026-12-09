@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PixelAnimator — 도트 캐릭터 & 스프라이트 애니메이션 스튜디오",
+  title: "PixelDrive — 도트 스프라이트 보관함 & 자동재생 갤러리",
   description:
-    "드래그 앤 드롭으로 64×256 스프라이트 시트를 자동 4프레임으로 변환하고, 도트 캐릭터를 그려 클라우드에 저장·공유하세요.",
+    "도트 이미지를 구글 드라이브처럼 자유롭게 올리고 관리하세요. 64×256 등 여러 프레임이 합쳐진 시트는 올릴 때 자동으로 감지해 쪼개어 재생합니다.",
 };
 
 export default function RootLayout({
