@@ -27,7 +27,7 @@ export default function HubHome({ apps }: HubHomeProps) {
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden text-[var(--text-main)]">
-      {/* Living Liquid Aurora Backdrop */}
+      {/* Living Liquid Aurora + 3D Glass Orbs & Neon Rings Backdrop */}
       <div className="liquid-stage" aria-hidden="true">
         <div className="liquid-mesh">
           <div className="liquid-blob liquid-blob-1" />
@@ -36,6 +36,12 @@ export default function HubHome({ apps }: HubHomeProps) {
           <div className="liquid-blob liquid-blob-4" />
           <div className="liquid-blob liquid-blob-5" />
         </div>
+        <div className="liquid-ring liquid-ring-1" />
+        <div className="liquid-ring liquid-ring-2" />
+        <div className="liquid-ring liquid-ring-3" />
+        <div className="liquid-orb liquid-orb-1" />
+        <div className="liquid-orb liquid-orb-2" />
+        <div className="liquid-orb liquid-orb-3" />
       </div>
       <div className="liquid-caustic-veil" aria-hidden="true" />
 
