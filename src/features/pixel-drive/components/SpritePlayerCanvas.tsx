@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { SpriteLayout } from "@/types/sprite";
-import { getFrameSourceRect, loadImageElement } from "@/lib/sprite-analyzer";
+import type { SpriteLayout } from "@/features/pixel-drive/types/sprite";
+import { getFrameSourceRect, loadImageElement } from "@/features/pixel-drive/lib/sprite-analyzer";
 
 interface SpritePlayerCanvasProps {
   src: string;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/apps";
+import { SITE_NAME, SITE_TAGLINE } from "@/shared/lib/apps";
 
 export const metadata: Metadata = {
   title: {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { ThemeMode } from "@/types/sprite";
+import type { ThemeMode } from "@/shared/types/theme";
 
 export const THEME_STORAGE_KEY = "hub_theme";
 

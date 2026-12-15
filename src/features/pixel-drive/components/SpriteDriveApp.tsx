@@ -26,18 +26,18 @@ import {
   FileImage,
   ChevronLeft,
 } from "lucide-react";
-import { useTheme } from "@/lib/use-theme";
-import { createClient } from "@/lib/supabase/client";
-import type { SpriteAsset, SpriteLayout } from "@/types/sprite";
+import { useTheme } from "@/shared/lib/use-theme";
+import { createClient } from "@/shared/lib/supabase/client";
+import type { SpriteAsset, SpriteLayout } from "@/features/pixel-drive/types/sprite";
 import {
   analyzePngSprite,
   isPngFile,
   loadImageElement,
   stripPngExtension,
-} from "@/lib/sprite-analyzer";
+} from "@/features/pixel-drive/lib/sprite-analyzer";
 import SpritePlayerCanvas from "./SpritePlayerCanvas";
 import AssetDetailModal from "./AssetDetailModal";
-import AuthModal from "./AuthModal";
+import AuthModal from "@/shared/components/AuthModal";
 
 interface SpriteDriveAppProps {
   initialAssets: SpriteAsset[];

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, LayoutGrid, Plus } from "lucide-react";
-import { APPS, SITE_NAME, SITE_TAGLINE } from "@/lib/apps";
-import ThemeToggle from "@/components/ThemeToggle";
+import { APPS, SITE_NAME, SITE_TAGLINE } from "@/shared/lib/apps";
+import ThemeToggle from "@/shared/components/ThemeToggle";
 
 export default function HubPage() {
   return (

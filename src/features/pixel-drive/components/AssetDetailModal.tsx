@@ -16,12 +16,12 @@ import {
   FileImage,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
-import type { PreviewBg, SpriteAsset, SpriteLayout } from "@/types/sprite";
+import type { PreviewBg, SpriteAsset, SpriteLayout } from "@/features/pixel-drive/types/sprite";
 import {
   computeFrameCount,
   exportSingleFramePng,
   loadImageElement,
-} from "@/lib/sprite-analyzer";
+} from "@/features/pixel-drive/lib/sprite-analyzer";
 import SpritePlayerCanvas from "./SpritePlayerCanvas";
 
 interface AssetDetailModalProps {

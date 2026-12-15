@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "@/lib/use-theme";
+import { useTheme } from "@/shared/lib/use-theme";
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();

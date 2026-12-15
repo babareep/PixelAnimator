@@ -2,8 +2,6 @@ export type SpriteLayout = "single" | "vertical" | "horizontal" | "grid";
 
 export type PreviewBg = "checker" | "dark" | "light" | "green";
 
-export type ThemeMode = "dark" | "light";
-
 export interface SpriteAsset {
   id: string;
   user_id: string | null;

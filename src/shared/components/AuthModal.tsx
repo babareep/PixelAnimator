@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X, LogIn, UserPlus, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/shared/lib/supabase/client";
 
 interface AuthModalProps {
   open: boolean;

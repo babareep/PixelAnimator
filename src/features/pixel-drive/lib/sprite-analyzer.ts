@@ -1,4 +1,4 @@
-import type { AutoSlicePlan, SpriteLayout } from "@/types/sprite";
+import type { AutoSlicePlan, SpriteLayout } from "@/features/pixel-drive/types/sprite";
 
 export const DEFAULT_FOLDERS = [
   "캐릭터",

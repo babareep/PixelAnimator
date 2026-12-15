@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import type { SpriteAsset } from "@/types/sprite";
-import SpriteDriveApp from "@/components/SpriteDriveApp";
+import { createClient } from "@/shared/lib/supabase/server";
+import type { SpriteAsset } from "@/features/pixel-drive/types/sprite";
+import SpriteDriveApp from "@/features/pixel-drive/components/SpriteDriveApp";
 
 export const dynamic = "force-dynamic";
 
