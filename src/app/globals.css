@@ -274,7 +274,7 @@ body {
 
 .liquid-glass-dock {
   background: var(--lg-dock);
-  backdrop-filter: blur(20px) saturate(240%) contrast(1.04);
+  backdrop-filter: blur(20px) saturate(240%) contrast(1.04) url(#liquid-glass-refract);
   -webkit-backdrop-filter: blur(20px) saturate(240%) contrast(1.04);
   border: 1px solid var(--lg-border);
   box-shadow: var(--lg-rim), 0 14px 36px rgba(0, 0, 0, 0.16);
@@ -282,10 +282,13 @@ body {
 
 .liquid-glass-card {
   background: var(--lg-surface);
-  backdrop-filter: blur(18px) saturate(235%) contrast(1.04);
-  -webkit-backdrop-filter: blur(18px) saturate(235%) contrast(1.04);
+  backdrop-filter: blur(16px) saturate(235%) contrast(1.04) url(#liquid-glass-refract);
+  -webkit-backdrop-filter: blur(16px) saturate(235%) contrast(1.04);
   border: 1px solid var(--lg-border);
-  box-shadow: var(--lg-rim), var(--lg-shadow);
+  box-shadow:
+    var(--lg-rim),
+    var(--lg-shadow),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12);
   transition:
     transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s ease,

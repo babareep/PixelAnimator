@@ -27,6 +27,43 @@ export default function HubHome({ apps }: HubHomeProps) {
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden text-[var(--text-main)]">
+      {/* SVG Liquid Glass Optical Refraction Filter (Chromium에서 배경만 부드럽게 굴절) */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none fixed h-0 w-0 overflow-hidden"
+      >
+        <defs>
+          <filter
+            id="liquid-glass-refract"
+            x="-5%"
+            y="-5%"
+            width="110%"
+            height="110%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.009 0.009"
+              numOctaves="2"
+              seed="7"
+              result="noise"
+            />
+            <feGaussianBlur
+              in="noise"
+              stdDeviation="3.5"
+              result="smoothMap"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="smoothMap"
+              scale="16"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       {/* Living Liquid Aurora + 3D Glass Orbs & Neon Rings Backdrop */}
       <div className="liquid-stage" aria-hidden="true">
         <div className="liquid-mesh">
