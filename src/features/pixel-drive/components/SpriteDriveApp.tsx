@@ -517,9 +517,6 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
             <h1 className="text-sm font-extrabold tracking-tight text-[var(--text-main)]">
               PixelDrive
             </h1>
-            <p className="text-[11px] text-[var(--text-sub)]">
-              PNG 도트 보관함 · 자동 분할 재생
-            </p>
           </div>
         </div>
 
@@ -612,7 +609,7 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
               onClick={() => fileInputRef.current?.click()}
               className="flex w-full items-center justify-center gap-2 rounded-2xl border border-violet-500/40 bg-violet-500/15 py-3 text-sm font-bold text-violet-500 transition hover:bg-violet-500/25 disabled:opacity-50"
             >
-              <Upload className="h-4 w-4" />+ PNG 드롭 / 선택
+              <Upload className="h-4 w-4" />+ PNG 올리기
             </button>
 
             <nav className="space-y-1">
@@ -681,41 +678,6 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
                 );
               })}
             </nav>
-          </div>
-
-          {/* 자동 분할 규칙 안내 + 빠른 테스트 */}
-          <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] p-3.5">
-            <p className="text-xs font-bold text-[var(--text-main)]">
-              자동 처리 규칙 (PNG 전용)
-            </p>
-            <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-[var(--text-sub)]">
-              <li>
-                • <b>n×n 정사각형</b> → 그대로 업로드
-              </li>
-              <li>
-                • <b>64×256 등 시트</b> → 64×64 <b>4장</b>으로 자동 분할 재생
-              </li>
-            </ul>
-            <div className="mt-3 space-y-1.5">
-              <button
-                type="button"
-                disabled={uploadStatus.active}
-                onClick={() => handleSampleUpload("sheet_64x256")}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-violet-600/15 py-1.5 text-[11px] font-semibold text-violet-500 hover:bg-violet-600/25 disabled:opacity-50"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                64×256 시트 테스트 올리기
-              </button>
-              <button
-                type="button"
-                disabled={uploadStatus.active}
-                onClick={() => handleSampleUpload("square_64x64")}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] py-1.5 text-[11px] font-semibold text-[var(--text-sub)] hover:text-[var(--text-main)] disabled:opacity-50"
-              >
-                <FileImage className="h-3.5 w-3.5" />
-                64×64 정사각형 테스트 올리기
-              </button>
-            </div>
           </div>
         </aside>
 
@@ -806,17 +768,12 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-500">
                   <Upload className="h-8 w-8" />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-[var(--text-main)]">
+                <h3 className="mt-4 text-base font-bold text-[var(--text-main)]">
                   {assets.length === 0
-                    ? "PNG 도트 이미지를 여기에 끌어다 놓으세요!"
-                    : "검색 결과가 없습니다."}
+                    ? "PNG 파일을 끌어다 놓으세요"
+                    : "검색 결과가 없습니다"}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-sub)]">
-                  <b>n×n 정사각형 PNG</b>는 그대로 올라가고,{" "}
-                  <b>64×256 같은 시트 PNG</b>는 알아서{" "}
-                  <b>64×64 4프레임 애니메이션</b>으로 잘라 바로 재생합니다.
-                </p>
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     disabled={uploadStatus.active}
@@ -824,16 +781,7 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
                     className="flex items-center gap-1.5 rounded-xl bg-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-500"
                   >
                     <Upload className="h-4 w-4" />
-                    PNG 파일 선택
-                  </button>
-                  <button
-                    type="button"
-                    disabled={uploadStatus.active}
-                    onClick={() => handleSampleUpload("sheet_64x256")}
-                    className="flex items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2.5 text-xs font-semibold text-violet-500 hover:bg-violet-500/20"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    64×256 자동 분할 체험
+                    PNG 선택
                   </button>
                 </div>
               </div>
@@ -960,12 +908,8 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
         <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center bg-violet-600/80 backdrop-blur-xs">
           <div className="rounded-3xl border-2 border-dashed border-white/85 bg-black/35 px-14 py-12 text-center shadow-2xl">
             <Upload className="mx-auto mb-3 h-12 w-12 text-white" />
-            <p className="text-2xl font-extrabold text-white">
-              PNG 파일을 여기에 놓으면 바로 올라갑니다!
-            </p>
-            <p className="mt-2 text-sm text-violet-100">
-              n×n 정사각형은 그대로, 64×256 같은 시트는 자동으로 4장 애니메이션으로
-              잘라 재생합니다.
+            <p className="text-xl font-extrabold text-white">
+              PNG 파일 놓기
             </p>
           </div>
         </div>

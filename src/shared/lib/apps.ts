@@ -28,10 +28,17 @@ export const APPS: HubApp[] = [
   {
     slug: "pixel-drive",
     name: "PixelDrive",
-    description:
-      "PNG 도트 보관함. 64×256 같은 시트는 자동으로 잘라 애니메이션으로 재생합니다.",
+    description: "PNG 도트 보관함 및 자동 분할 애니메이션",
     emoji: "👾",
     status: "live",
     accent: "from-violet-500 to-fuchsia-500",
+  },
+  {
+    slug: "notes",
+    name: "메모 · 아카이브",
+    description: "콘텐츠 리뷰, 시험 족보, 개인 메모 정리",
+    emoji: "📝",
+    status: "live",
+    accent: "from-amber-500 to-orange-500",
   },
 ];
