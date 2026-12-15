@@ -40,7 +40,11 @@ export default function HubHome({ apps }: HubHomeProps) {
       <div className="liquid-caustic-veil" aria-hidden="true" />
 
       {/* Content Shell */}
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6">
+      <div
+        className={`relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-4 transition-all duration-300 ease-out sm:px-6 ${
+          settingsOpen ? "scale-[0.985] opacity-85" : ""
+        }`}
+      >
         {/* Sticky Liquid Glass Dock Header */}
         <header className="liquid-glass-dock sticky top-3 z-40 mb-6 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:px-5">
           <div className="flex items-center gap-3">

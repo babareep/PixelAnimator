@@ -106,12 +106,12 @@ export default function HubSettingsModal({ open, onClose }: HubSettingsModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[7px] transition-opacity"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="liquid-glass-panel relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] p-5 text-[var(--text-main)] sm:p-6">
+      <div className="liquid-glass-modal relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] p-5 text-[var(--text-main)] sm:p-6">
         {/* 상단 스페큘러 광택 */}
         <div
           className="pointer-events-none absolute inset-0"
