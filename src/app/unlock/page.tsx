@@ -52,7 +52,7 @@ function UnlockForm() {
           {targetApp ? `${targetApp.emoji} ${targetApp.name}` : SITE_NAME}
         </h1>
         <p className="mt-1 text-xs text-[var(--text-sub)]">
-          비밀번호를 한 번 입력하면 30일 동안 유지됩니다.
+          비밀번호를 한 번 입력하면 5일 동안 유지됩니다.
         </p>
       </div>
 

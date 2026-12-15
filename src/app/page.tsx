@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { APPS } from "@/shared/lib/apps";
-import { ACCESS_COOKIE_NAME, hasAccessToSlug, verifyAccessToken } from "@/shared/lib/access";
+import { ACCESS_COOKIE_NAME, hasAccessToSlug } from "@/shared/lib/access";
 import HubHome from "@/features/hub/components/HubHome";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export default async function HubPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get(ACCESS_COOKIE_NAME)?.value;
-  const payload = await verifyAccessToken(token);
 
   const appsWithLock = await Promise.all(
     APPS.map(async (app) => ({
@@ -17,10 +16,5 @@ export default async function HubPage() {
     }))
   );
 
-  return (
-    <HubHome
-      apps={appsWithLock}
-      hasAnyUnlock={Boolean(payload && payload.scopes.length > 0)}
-    />
-  );
+  return <HubHome apps={appsWithLock} />;
 }

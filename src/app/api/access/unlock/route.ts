@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@/shared/lib/supabase/server";
 import {
   ACCESS_COOKIE_NAME,
   ACCESS_MAX_AGE_SECONDS,
@@ -21,13 +22,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const masterPw = getMasterPassword();
-    const sitePw = slug ? getSitePassword(slug) : undefined;
+    let ok = false;
+    let isMaster = false;
 
-    const isMaster = Boolean(masterPw && password === masterPw);
-    const isSiteMatch = Boolean(sitePw && password === sitePw);
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase.rpc("check_hub_access_password", {
+        p_slug: slug,
+        p_password: password,
+      });
 
-    if (!isMaster && !isSiteMatch) {
+      if (!error && data && typeof data === "object") {
+        const result = data as { ok?: boolean; is_master?: boolean };
+        ok = Boolean(result.ok);
+        isMaster = Boolean(result.is_master);
+      }
+    } catch {
+      // RPC 실패 시 아래 환경 변수 폴백 사용
+    }
+
+    // 환경 변수 폴백
+    if (!ok) {
+      const masterPw = getMasterPassword();
+      const sitePw = slug ? getSitePassword(slug) : undefined;
+      isMaster = Boolean(masterPw && password === masterPw);
+      const isSiteMatch = Boolean(sitePw && password === sitePw);
+      ok = isMaster || isSiteMatch;
+    }
+
+    if (!ok) {
       return NextResponse.json(
         { ok: false, error: "비밀번호가 올바르지 않습니다." },
         { status: 401 }

@@ -1,7 +1,7 @@
 import { APPS } from "@/shared/lib/apps";
 
 export const ACCESS_COOKIE_NAME = "hub_access";
-export const ACCESS_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30일
+export const ACCESS_MAX_AGE_SECONDS = 60 * 60 * 24 * 5; // 5일
 
 interface AccessPayload {
   scopes: string[];
@@ -122,4 +122,11 @@ export async function hasAccessToSlug(
   const payload = await verifyAccessToken(token);
   if (!payload) return false;
   return payload.scopes.includes("*") || payload.scopes.includes(slug);
+}
+
+export async function isMasterToken(
+  token: string | undefined
+): Promise<boolean> {
+  const payload = await verifyAccessToken(token);
+  return Boolean(payload && payload.scopes.includes("*"));
 }
