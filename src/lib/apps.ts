@@ -9,7 +9,7 @@
  *  - Storage 버킷도 앱별로 분리 (예: sprites, todo-files)
  */
 
-export const SITE_NAME = "Babareep Hub";
+export const SITE_NAME = "BabareepHub";
 export const SITE_TAGLINE = "여러 도구를 한곳에서";
 
 export type AppStatus = "live" | "soon";
