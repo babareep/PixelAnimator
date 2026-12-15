@@ -261,8 +261,6 @@ body {
 }
 
 .liquid-glass-card {
-  --mx: 50%;
-  --my: 0%;
   background: var(--lg-surface);
   backdrop-filter: blur(18px) saturate(235%) contrast(1.04);
   -webkit-backdrop-filter: blur(18px) saturate(235%) contrast(1.04);
@@ -272,25 +270,6 @@ body {
     transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s ease,
     box-shadow 0.34s ease;
-}
-
-.liquid-glass-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    480px circle at var(--mx) var(--my),
-    var(--lg-sheen),
-    transparent 48%
-  );
-  opacity: 0;
-  transition: opacity 0.32s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.liquid-glass-card:hover::before {
-  opacity: 1;
 }
 
 .liquid-glass-card:hover {

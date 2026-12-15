@@ -25,12 +25,6 @@ interface HubHomeProps {
 export default function HubHome({ apps }: HubHomeProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
   return (
     <div className="relative min-h-screen overflow-x-hidden text-[var(--text-main)]">
       {/* Living Liquid Aurora Backdrop */}
@@ -91,7 +85,6 @@ export default function HubHome({ apps }: HubHomeProps) {
             {apps.map((app) => {
               const card = (
                 <article
-                  onPointerMove={handlePointerMove}
                   className="liquid-glass-card group relative flex h-full flex-col overflow-hidden rounded-[24px]"
                 >
                   {/* 상단 유리 비주얼 배너 */}
@@ -160,7 +153,6 @@ export default function HubHome({ apps }: HubHomeProps) {
 
             {/* 다음 앱 자리 */}
             <div
-              onPointerMove={handlePointerMove}
               className="liquid-glass-card relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-[24px] border-dashed p-6 text-center text-[var(--text-muted)]"
             >
               <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5">
