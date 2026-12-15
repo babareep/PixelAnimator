@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
   Upload,
@@ -23,9 +24,11 @@ import {
   User as UserIcon,
   Loader2,
   FileImage,
+  ChevronLeft,
 } from "lucide-react";
+import { useTheme } from "@/lib/use-theme";
 import { createClient } from "@/lib/supabase/client";
-import type { SpriteAsset, SpriteLayout, ThemeMode } from "@/types/sprite";
+import type { SpriteAsset, SpriteLayout } from "@/types/sprite";
 import {
   analyzePngSprite,
   isPngFile,
@@ -118,7 +121,7 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
 
   // 테마 (다크 / 라이트)
-  const [theme, setTheme] = useState<ThemeMode>("dark");
+  const { theme, toggleTheme } = useTheme();
 
   // 보기 & 필터
   const [navFilter, setNavFilter] = useState<NavFilter>("all");
@@ -150,32 +153,6 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToast(null), 4000);
   }, []);
-
-  // 테마 초기화 & 동기화
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("pixel_drive_theme");
-      if (saved === "light" || saved === "dark") {
-        setTheme(saved);
-        document.documentElement.setAttribute("data-theme", saved);
-      } else {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
-    } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    const next: ThemeMode = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("pixel_drive_theme", next);
-    } catch {
-      // 무시
-    }
-  };
 
   // Auth 및 로컬 좋아요 복원
   useEffect(() => {
@@ -525,6 +502,14 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
       {/* 상단 헤더 */}
       <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg-surface)] px-4">
         <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-2.5 py-2 text-xs font-semibold text-[var(--text-sub)] hover:border-violet-500/60 hover:text-[var(--text-main)]"
+            title="허브로 돌아가기"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span className="hidden lg:inline">허브</span>
+          </Link>
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-md shadow-violet-500/20">
             <HardDrive className="h-5 w-5 text-white" />
           </div>

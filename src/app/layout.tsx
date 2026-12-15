@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/apps";
 
 export const metadata: Metadata = {
-  title: "PixelDrive — PNG 도트 보관함 & 자동 분할 애니메이션 갤러리",
-  description:
-    "PNG 도트 이미지를 드래그 앤 드롭으로 바로 보관하세요. 정사각형(n×n)은 그대로, 64×256 같은 시트는 자동으로 4장 애니메이션으로 잘라 재생합니다.",
+  title: {
+    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: `${SITE_NAME}: ${SITE_TAGLINE}`,
 };
+
+// 첫 화면이 그려지기 전에 저장된 테마를 적용해 깜빡임을 막습니다.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('hub_theme')||localStorage.getItem('pixel_drive_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -14,6 +20,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="antialiased selection:bg-violet-500/40 selection:text-white">
         {children}
       </body>
