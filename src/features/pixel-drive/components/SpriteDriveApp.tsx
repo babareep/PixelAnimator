@@ -485,7 +485,7 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)]">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)]">
       {/* PNG 전용 숨김 입력 */}
       <input
         ref={fileInputRef}
@@ -749,6 +749,52 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
             </div>
           </div>
 
+          {/* 모바일·태블릿용 가로 스크롤 필터 바 */}
+          <div className="flex gap-1.5 overflow-x-auto border-b border-[var(--border)] bg-[var(--bg-surface)] px-4 py-2 md:hidden">
+            {(
+              [
+                ["all", "전체 PNG", assets.length],
+                [
+                  "animated",
+                  "애니메이션",
+                  assets.filter((a) => a.is_animated).length,
+                ],
+                [
+                  "static",
+                  "정사각형/단일",
+                  assets.filter((a) => !a.is_animated).length,
+                ],
+                ...(user
+                  ? [
+                      [
+                        "mine",
+                        "내 파일",
+                        assets.filter((a) => a.user_id === user.id).length,
+                      ] as const,
+                    ]
+                  : []),
+                [
+                  "liked",
+                  "좋아요",
+                  assets.filter((a) => likedIds.has(a.id)).length,
+                ],
+              ] as const
+            ).map(([id, label, count]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setNavFilter(id)}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  navFilter === id
+                    ? "bg-violet-600 text-white"
+                    : "bg-[var(--bg-surface-2)] text-[var(--text-sub)]"
+                }`}
+              >
+                {label} ({count})
+              </button>
+            ))}
+          </div>
+
           {/* 업로드 진행 표시 바 */}
           {uploadStatus.active && (
             <div className="flex items-center gap-3 border-b border-violet-500/30 bg-violet-500/10 px-5 py-2.5 text-xs font-semibold text-violet-500">
@@ -843,7 +889,7 @@ export default function SpriteDriveApp({ initialAssets }: SpriteDriveAppProps) {
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="absolute right-2 top-2 rounded-lg bg-black/70 p-1.5 text-white opacity-0 transition hover:bg-violet-600 group-hover:opacity-100"
+                          className="absolute right-2 top-2 rounded-lg bg-black/70 p-1.5 text-white opacity-80 transition hover:bg-violet-600 sm:opacity-0 sm:group-hover:opacity-100"
                           title="원본 PNG 다운로드"
                         >
                           <Download className="h-3.5 w-3.5" />

@@ -111,7 +111,7 @@ export default function HubSettingsModal({ open, onClose }: HubSettingsModalProp
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="liquid-glass-panel relative w-full max-w-md overflow-hidden rounded-[28px] p-6 text-[var(--text-main)]">
+      <div className="liquid-glass-panel relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] p-5 text-[var(--text-main)] sm:p-6">
         {/* 상단 스페큘러 광택 */}
         <div
           className="pointer-events-none absolute inset-0"

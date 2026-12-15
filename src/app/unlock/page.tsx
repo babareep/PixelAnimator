@@ -104,7 +104,7 @@ function UnlockForm() {
 
 export default function UnlockPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-4 text-[var(--text-main)]">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--bg-app)] p-4 text-[var(--text-main)]">
       <Suspense fallback={null}>
         <UnlockForm />
       </Suspense>

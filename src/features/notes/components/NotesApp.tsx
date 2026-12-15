@@ -185,7 +185,7 @@ export default function NotesApp({ initialNotes }: NotesAppProps) {
       : "review";
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)]">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--bg-app)] text-[var(--text-main)]">
       {/* 상단 헤더 */}
       <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg-surface)] px-4">
         <div className="flex items-center gap-3">
@@ -359,7 +359,53 @@ export default function NotesApp({ initialNotes }: NotesAppProps) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-5">
+          {/* 모바일·태블릿용 가로 스크롤 카테고리 바 */}
+          <div className="flex gap-1.5 overflow-x-auto border-b border-[var(--border)] bg-[var(--bg-surface)] px-4 py-2 md:hidden">
+            {(
+              [
+                ["all", "전체", notes.length],
+                [
+                  "review",
+                  "리뷰",
+                  notes.filter((n) => n.category === "review").length,
+                ],
+                [
+                  "exam",
+                  "족보",
+                  notes.filter((n) => n.category === "exam").length,
+                ],
+                [
+                  "memo",
+                  "메모",
+                  notes.filter((n) => n.category === "memo").length,
+                ],
+                ...(user
+                  ? [
+                      [
+                        "mine",
+                        "내 글",
+                        notes.filter((n) => n.user_id === user.id).length,
+                      ] as const,
+                    ]
+                  : []),
+              ] as const
+            ).map(([id, label, count]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setFilter(id)}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  filter === id
+                    ? "bg-violet-600 text-white"
+                    : "bg-[var(--bg-surface-2)] text-[var(--text-sub)]"
+                }`}
+              >
+                {label} ({count})
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5">
             {filtered.length === 0 ? (
               <div className="mx-auto mt-10 flex max-w-md flex-col items-center rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-14 text-center">
                 <p className="text-sm font-bold">작성된 글이 없습니다</p>

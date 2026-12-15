@@ -26,7 +26,7 @@ export default function HubHome({ apps }: HubHomeProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-[var(--text-main)]">
+    <div className="relative min-h-[100dvh] overflow-x-hidden text-[var(--text-main)]">
       {/* Living Liquid Aurora Backdrop */}
       <div className="liquid-stage" aria-hidden="true">
         <div className="liquid-mesh">
@@ -153,7 +153,7 @@ export default function HubHome({ apps }: HubHomeProps) {
 
             {/* 다음 앱 자리 */}
             <div
-              className="liquid-glass-card relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-[24px] border-dashed p-6 text-center text-[var(--text-muted)]"
+              className="liquid-glass-card relative flex min-h-[180px] flex-col items-center justify-center overflow-hidden rounded-[24px] border-dashed p-6 text-center text-[var(--text-muted)] sm:min-h-[250px]"
             >
               <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5">
                 <Plus className="h-6 w-6" />

@@ -189,7 +189,7 @@ export default function AssetDetailModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-2xl">
         {/* 상단 바 */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-6 py-4">
           <div className="min-w-0">
@@ -263,7 +263,7 @@ export default function AssetDetailModal({
         <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {/* 대형 프리뷰 */}
           <div className="relative overflow-hidden rounded-2xl border border-[var(--border)]">
-            <div className={`${bgClass} flex h-80 items-center justify-center p-6`}>
+            <div className={`${bgClass} flex h-56 items-center justify-center p-4 sm:h-80 sm:p-6`}>
               <SpritePlayerCanvas
                 src={asset.sheet_url}
                 frameWidth={frameWidth}
