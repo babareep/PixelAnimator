@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X, ShieldCheck, KeyRound, Save, Trash2, Loader2, Check } from "lucide-react";
 import { APPS } from "@/shared/lib/apps";
+import ThemeToggle from "@/shared/components/ThemeToggle";
 
 interface HubSettingsModalProps {
   open: boolean;
@@ -131,6 +132,17 @@ export default function HubSettingsModal({ open, onClose }: HubSettingsModalProp
           >
             <X className="h-5 w-5" />
           </button>
+        </div>
+
+        {/* 화면 테마 설정 */}
+        <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3">
+          <div>
+            <p className="text-xs font-bold">화면 테마</p>
+            <p className="text-[11px] text-[var(--text-sub)]">
+              다크모드와 라이트모드를 전환합니다
+            </p>
+          </div>
+          <ThemeToggle />
         </div>
 
         {!verified ? (

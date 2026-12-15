@@ -9,11 +9,9 @@ import {
   LockOpen,
   Plus,
   Settings,
-  Sparkles,
 } from "lucide-react";
 import type { HubApp } from "@/shared/lib/apps";
 import { SITE_NAME, SITE_TAGLINE } from "@/shared/lib/apps";
-import ThemeToggle from "@/shared/components/ThemeToggle";
 import HubSettingsModal from "./HubSettingsModal";
 
 interface HubAppWithLock extends HubApp {
@@ -26,8 +24,6 @@ interface HubHomeProps {
 
 export default function HubHome({ apps }: HubHomeProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-
-  const liveCount = apps.filter((a) => a.status === "live").length;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -72,61 +68,13 @@ export default function HubHome({ apps }: HubHomeProps) {
               type="button"
               onClick={() => setSettingsOpen(true)}
               className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] transition hover:border-violet-500/60"
-              title="마스터 설정"
+              title="설정"
             >
               <Settings className="h-4 w-4 text-violet-400" />
-              <span className="hidden sm:inline">설정</span>
+              <span>설정</span>
             </button>
-            <ThemeToggle />
           </div>
         </header>
-
-        {/* Hero Liquid Glass Panel */}
-        <section
-          onPointerMove={handlePointerMove}
-          className="liquid-glass-panel relative mb-8 overflow-hidden rounded-[28px] p-6 sm:p-8"
-        >
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(115deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 38%, transparent 68%, rgba(56,189,248,0.1) 100%)",
-            }}
-          />
-
-          <div className="relative z-10">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-extrabold tracking-wider text-sky-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
-              BABAREEPHUB · PERSONAL WORKSPACE
-            </div>
-
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {SITE_NAME}
-            </h2>
-            <p className="mt-1.5 max-w-xl text-sm text-[var(--text-sub)]">
-              도트 스프라이트 보관함부터 리뷰·시험 족보 아카이브까지, 필요한 도구를
-              한곳에서 열어보세요.
-            </p>
-
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
-                <div className="text-[11px] font-semibold text-[var(--text-muted)]">
-                  연결된 앱
-                </div>
-                <div className="mt-0.5 text-xl font-extrabold">{liveCount}개</div>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
-                <div className="text-[11px] font-semibold text-[var(--text-muted)]">
-                  인증 유지
-                </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-sm font-bold text-sky-400">
-                  <Sparkles className="h-4 w-4" />
-                  5일 자동 기억
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Apps Grid */}
         <section>
