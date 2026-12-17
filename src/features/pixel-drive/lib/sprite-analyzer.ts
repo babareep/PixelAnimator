@@ -139,6 +139,43 @@ export function stripPngExtension(filename: string): string {
   return filename.replace(/\.png$/i, "").trim() || "untitled";
 }
 
+/**
+ * 자동 분할된 프레임을 가로 한 줄 스프라이트 시트(PNG)로 합쳐 저장합니다.
+ * 결과 폭 = frameWidth × frameCount, 높이 = frameHeight
+ */
+export function exportSpriteStripPng(
+  img: HTMLImageElement,
+  frameWidth: number,
+  frameHeight: number,
+  layout: SpriteLayout,
+  frameCount: number,
+  filename: string
+) {
+  const imgW = img.naturalWidth || img.width;
+  const imgH = img.naturalHeight || img.height;
+  const canvas = document.createElement("canvas");
+  const sw = Math.max(1, Math.min(imgW, frameWidth));
+  const sh = Math.max(1, Math.min(imgH, frameHeight));
+  canvas.width = sw * frameCount;
+  canvas.height = sh;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  for (let i = 0; i < frameCount; i++) {
+    const rect = getFrameSourceRect(imgW, imgH, frameWidth, frameHeight, layout, i);
+    ctx.drawImage(img, rect.sx, rect.sy, rect.sw, rect.sh, i * sw, 0, sw, sh);
+  }
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "image/png");
+}
+
 export function exportSingleFramePng(
   img: HTMLImageElement,
   frameWidth: number,

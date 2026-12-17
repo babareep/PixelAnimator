@@ -20,6 +20,7 @@ import type { PreviewBg, SpriteAsset, SpriteLayout } from "@/features/pixel-driv
 import {
   computeFrameCount,
   exportSingleFramePng,
+  exportSpriteStripPng,
   loadImageElement,
 } from "@/features/pixel-drive/lib/sprite-analyzer";
 import SpritePlayerCanvas from "./SpritePlayerCanvas";
@@ -152,6 +153,23 @@ export default function AssetDetailModal({
         layout,
         idx,
         `${base}_frame_${idx + 1}.png`
+      );
+    } catch {
+      // 무시
+    }
+  };
+
+  const handleDownloadStrip = async () => {
+    try {
+      const img = await loadImageElement(asset.sheet_url);
+      const base = displayFileName.replace(/\.png$/i, "");
+      exportSpriteStripPng(
+        img,
+        frameWidth,
+        frameHeight,
+        layout,
+        liveFrameCount,
+        `${base}_strip_${liveFrameCount}f.png`
       );
     } catch {
       // 무시
@@ -504,18 +522,29 @@ export default function AssetDetailModal({
                 <h3 className="text-xs font-bold text-[var(--text-sub)]">
                   자동으로 잘린 프레임 ({liveFrameCount}장) — 클릭해서 확인 또는 개별 PNG 저장
                 </h3>
-                {selectedStaticFrame !== null && (
+                <div className="flex items-center gap-3">
+                  {selectedStaticFrame !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedStaticFrame(null);
+                        setPlaying(true);
+                      }}
+                      className="text-xs font-semibold text-violet-500 hover:underline"
+                    >
+                      다시 전체 재생
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedStaticFrame(null);
-                      setPlaying(true);
-                    }}
-                    className="text-xs font-semibold text-violet-500 hover:underline"
+                    onClick={handleDownloadStrip}
+                    className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg-surface-2)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-main)] hover:border-violet-500/50"
+                    title="모든 프레임을 가로 한 줄 시트 PNG로 저장"
                   >
-                    다시 전체 재생
+                    <Download className="h-3 w-3" />
+                    시트 저장 (가로 {liveFrameCount}프레임)
                   </button>
-                )}
+                </div>
               </div>
 
               <div className="flex gap-2.5 overflow-x-auto pb-2">
