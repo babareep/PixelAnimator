@@ -165,9 +165,15 @@ export default function HubHome({ apps }: HubHomeProps) {
                       <h4 className="text-base font-extrabold tracking-tight">
                         {app.name}
                       </h4>
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                        사용 가능
-                      </span>
+                      {app.status === "live" ? (
+                        <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                          사용 가능
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+                          준비 중
+                        </span>
+                      )}
                     </div>
 
                     <p className="mt-2 flex-1 text-xs leading-relaxed text-[var(--text-sub)]">
